@@ -1,0 +1,39 @@
+name: Deploy to Cloudflare Workers
+
+# Alternativa ao deploy automático nativo da Cloudflare (Connect to Git).
+# Use este workflow OU a integração automática da Cloudflare — nunca os
+# dois ao mesmo tempo, para não gerar deploys duplicados/conflitantes.
+#
+# Requer, em Settings > Secrets and variables > Actions deste repositório:
+#   CLOUDFLARE_API_TOKEN   (Workers > Edit permission)
+#   CLOUDFLARE_ACCOUNT_ID
+# + todas as variáveis listadas em .env.example, cadastradas como
+#   secrets do Worker (via `wrangler secret put`), não como secrets do
+#   GitHub — o build da Cloudflare não injeta secrets do GitHub Actions
+#   automaticamente nas Environment Variables do Worker.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
