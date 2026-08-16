@@ -146,7 +146,7 @@ function Index() {
               },
               {
                 name: "Plus",
-                price: "R$ 450",
+                price: "R$ 300",
                 limit: "2 TB por evento",
                 features: [
                   "Tudo do Basic",
